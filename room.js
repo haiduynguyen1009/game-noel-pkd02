@@ -11,9 +11,14 @@ const Room=(()=>{
  async function open(code,sub,pub,onmsg){
   const[room,k]=code.split('.'),key=await crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['encrypt','decrypt']);
   const T=x=>`pkd02noel/${room}/${x}`;
-  const hubs=HUBS.map(u=>{const c=mqtt.connect(u,{clientId:'n'+b64(rnd(12)).replace(/[-_]/g,'x'),keepalive:25,reconnectPeriod:1500,connectTimeout:15000,clean:true});
+  const make=u=>{const c=mqtt.connect(u,{clientId:'n'+b64(rnd(12)).replace(/[-_]/g,'x'),keepalive:25,reconnectPeriod:1500,connectTimeout:15000,clean:true});
    c.on('connect',()=>c.subscribe(T(sub)));c.on('error',()=>{});
-   c.on('message',async(t,m)=>{const at=Date.now();try{const d=new Uint8Array(m);onmsg(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12)))),at)}catch(e){if(e.name!=='OperationError')console.error(e)}});return c});
+   c.on('message',async(t,m)=>{const at=Date.now();try{const d=new Uint8Array(m);onmsg(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12)))),at)}catch(e){if(e.name!=='OperationError')console.error(e)}});c.tu=Date.now();return c};
+  const hubs=HUBS.map(make);
+  // kết nối bị kẹt (máy ngủ, đổi mạng) thì bỏ và nối mới
+  const soat=max=>hubs.forEach((c,i)=>{const t=Date.now();if(c.connected){c.tu=t;return}if(t-c.tu>max){try{c.end(true)}catch{}hubs[i]=make(HUBS[i])}});
+  let nhip=Date.now();setInterval(()=>{const t=Date.now();if(t-nhip>15000)hubs.forEach((c,i)=>{try{c.end(true)}catch{}hubs[i]=make(HUBS[i])});else soat(10000);nhip=t},2000);
+  addEventListener('online',()=>soat(0));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soat(1500)});
   return{up:()=>hubs.filter(c=>c.connected).length,async send(o){const iv=rnd(12),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),m=new Uint8Array(12+e.length);m.set(iv);m.set(e,12);for(const c of hubs)if(c.connected)c.publish(T(pub),m)}};
  }
  const ten=s=>String(s??'').normalize('NFC').replace(/[\p{C}\s]+/gu,' ').trim().slice(0,24).trim(),same=(a,b)=>a.toLocaleLowerCase('vi')===b.toLocaleLowerCase('vi');

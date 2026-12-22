@@ -24,16 +24,16 @@ ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:30px
 .av{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}.av button{padding:0;min-height:48px;font-size:27px;background:#fbf1f2}.av .chon{background:var(--gold);transform:scale(1.1)}
 #net{background:var(--gold);color:var(--ink);text-align:center;font-weight:700;padding:8px}
 </style></head><body><div id="net" hidden>Mất kết nối với chủ phòng, đang thử lại.</div><main id="m"></main>
-<script src="mqtt.min.js"></script><script src="room.js?v=6"></script><script src="fx.js?v=6"></script>
+<script src="mqtt.min.js"></script><script src="room.js?v=7"></script><script src="fx.js?v=7"></script>
 <script>{
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('vi-VN');
 const st={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const code=location.hash.slice(1);let id=st.get('noel-id');if(!id)st.set('noel-id',id=Room.b64(Room.rnd(9)));
-let doi=false,S=null,key='',mine=null,ms=0,want=null,last=0,R=null,base=['',0];
+let ln=0,doi=false,S=null,key='',mine=null,ms=0,want=null,last=0,R=null,base=['',0];
 const now=()=>Date.now();
 // Mỗi tin từ chủ phòng mang theo số mili giây đã trôi qua; lấy mốc sớm nhất để mọi máy cùng nhịp
 function got(m,at){
- if(!m.pub)return;last=at;const p=m.pub,g=p.gid+'/'+p.q;
+ if(!m.pub)return;last=at;if(m.n<=ln)return;ln=m.n||0;const p=m.pub,g=p.gid+'/'+p.q;
  if(p.phase==='q'){const s=at-p.el;base=base[0]===g?[g,Math.min(base[1],s)]:[g,s];p.startAt=base[1];p.endAt=p.startAt+p.dur}
  let nm=m.players[id];if(doi){if(p.phase!=='lobby'||(want&&nm===want))doi=false;else nm=null}if(nm)want=null;
  S={pub:p,full:m.full,taken:Object.entries(m.players).filter(([i])=>i!==id).map(x=>x[1]),me:nm?{name:nm}:null,done:m.done||[]};draw();

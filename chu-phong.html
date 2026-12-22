@@ -32,7 +32,7 @@ select{font:inherit;min-height:44px;border-radius:10px;padding:4px 10px;max-widt
 .alt{background:#f6e4e6}.w{color:#b00020;font-weight:600}
 @media(max-width:760px){.two,.opts{grid-template-columns:minmax(0,1fr)}ol{columns:1}.fin li{grid-template-columns:34px minmax(0,1fr) auto}.fin li span+span{display:none}}
 </style></head><body><main id="m"><h2>Đang mở phòng...</h2></main>
-<script src="qrcode.js"></script><script src="mqtt.min.js"></script><script src="room.js?v=6"></script><script src="fx.js?v=6"></script><script src="snd.js?v=6"></script>
+<script src="qrcode.js"></script><script src="mqtt.min.js"></script><script src="room.js?v=7"></script><script src="fx.js?v=7"></script><script src="snd.js?v=7"></script>
 <script>{
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('vi-VN');
 const POS=[[150,84],[124,108],[176,108],[150,152],[100,176],[200,176],[72,254],[122,266],[178,266],[228,254]];
@@ -43,9 +43,10 @@ const fresh=()=>({code:Room.code(),pub:{phase:'lobby',gid:Room.b64(Room.rnd(6))}
 let C=st.get('noel-cfg'),S=st.get('noel-room')||fresh(),R=null,key='',lastPub=0;
 const max=()=>C.toida||C.doi?.length||15; // số người tối đa, cũng là điểm của người nhanh nhất
 const link=()=>location.href.split(/[?#]/)[0].replace(/[^/]*$/,'')+(/^(localhost|127\.)/.test(location.hostname)?'index.html'+location.search:'')+'#'+S.code;
+let seq=0;
 function cast(){lastPub=Date.now();st.set('noel-room',S);if(!R)return;const p={...S.pub};if(p.phase==='q'){p.el=Date.now()-p.startAt;p.dur=p.endAt-p.startAt;delete p.startAt;delete p.endAt}
  if(p.rows)p.rows=p.rows.map(({ms,...r})=>r);
- R.send({pub:p,full:Object.keys(S.players).length>=max(),players:Object.fromEntries(Object.entries(S.players).map(([i,x])=>[i,x.name])),done:Object.keys(S.ans[p.q]||{})})}
+ R.send({n:seq=Math.max(seq+1,Date.now()),pub:p,full:Object.keys(S.players).length>=max(),players:Object.fromEntries(Object.entries(S.players).map(([i,x])=>[i,x.name])),done:Object.keys(S.ans[p.q]||{})})}
 function got(m){
  const id=String(m.id||'').slice(0,20),p=S.pub;if(!id||id==='__proto__')return;
  if(m.t==='join'){const n=Room.ten(m.name);if(!n||Object.entries(S.players).some(([i,x])=>i!==id&&Room.same(x.name,n))||(S.players[id]?p.phase!=='lobby':Object.keys(S.players).length>=max()))return cast();S.players[id]={name:n,av:Math.max(0,Math.min(11,m.av|0))};cast();draw()}

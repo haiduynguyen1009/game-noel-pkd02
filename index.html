@@ -16,25 +16,26 @@ button{font:inherit;font-weight:700;color:var(--ink);min-height:50px;border:0;bo
 
 main{max-width:480px;margin:auto;padding:44px 16px 32px;display:grid;gap:14px}
 h1{font-size:34px;text-align:center}h2{font-size:23px;margin-bottom:12px}
-.names{display:grid;gap:8px}.names button{background:#fbf1f2;border:2px solid #ead3d6;text-align:left}.names button:disabled{opacity:.4}
+#ten{width:100%;min-height:56px;font:inherit;font-size:20px;font-weight:600;color:inherit;background:#fff;border:2px solid #dcc3c7;border-radius:14px;padding:8px 14px}#fj .go{width:100%}#er{color:#b00020;font-weight:600;min-height:1.4em;margin:8px 0}
 .c{text-align:center}.big{font-size:84px;line-height:1;font-weight:800;color:var(--red)}.money{font-size:34px;font-weight:800;color:var(--pine);line-height:1.1}
 #os{display:grid;gap:10px;margin-top:14px}.o{width:100%;min-height:58px;font-size:18px}.top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
 ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:7px 8px;border-bottom:1px solid #ecd9dc;font-size:16px}li em{font-style:normal;font-weight:700;color:var(--pine)}.toi{background:#fff0c2;border-radius:10px;font-weight:700}
 #net{background:var(--gold);color:var(--ink);text-align:center;font-weight:700;padding:8px}
 </style></head><body><div id="net" hidden>Mất kết nối với chủ phòng, đang thử lại.</div><main id="m"></main>
-<script src="mqtt.min.js"></script><script src="room.js"></script><script src="fx.js"></script>
+<script src="mqtt.min.js"></script><script src="room.js?v=5"></script><script src="fx.js?v=5"></script>
 <script>{
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('vi-VN');
 const st={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const code=location.hash.slice(1);let id=st.get('noel-id');if(!id)st.set('noel-id',id=Room.b64(Room.rnd(9)));
-let S=null,key='',mine=null,ms=0,want=null,last=0,R=null,base=['',0];
+let doi=false,S=null,key='',mine=null,ms=0,want=null,last=0,R=null,base=['',0];
 const now=()=>Date.now();
 // Mỗi tin từ chủ phòng mang theo số mili giây đã trôi qua; lấy mốc sớm nhất để mọi máy cùng nhịp
 function got(m,at){
  if(!m.pub)return;last=at;const p=m.pub,g=p.gid+'/'+p.q;
  if(p.phase==='q'){const s=at-p.el;base=base[0]===g?[g,Math.min(base[1],s)]:[g,s];p.startAt=base[1];p.endAt=p.startAt+p.dur}
- const nm=m.players[id];if(nm)want=null;
- S={pub:p,team:m.team,taken:Object.values(m.players),me:nm?{name:nm}:null,done:m.done||[]};draw();
+ let nm=m.players[id];if(doi){if(p.phase!=='lobby'||(want&&nm===want))doi=false;else nm=null}if(nm)want=null;
+ S={pub:p,full:m.full,taken:Object.entries(m.players).filter(([i])=>i!==id).map(x=>x[1]),me:nm?{name:nm}:null,done:m.done||[]};draw();
+ if(want&&!nm&&$('er')){const w=why(want);if(w){want=null;$('er').textContent=w}}
 }
 setInterval(()=>{ // gửi lại tới khi chủ phòng xác nhận
  if(R&&want)R.send({t:'join',id,name:want});
@@ -43,15 +44,16 @@ setInterval(()=>{ // gửi lại tới khi chủ phòng xác nhận
 },900);
 const head='<h1>Thắp sáng cây thông PKD02</h1>';
 let cur='';
+const why=n=>S.taken.some(x=>Room.same(x,n))?'Tên này có người dùng rồi, bạn chọn tên khác nhé.':S.full&&!doi?'Phòng đã đủ người. Bạn báo trưởng nhóm nhé.':'';
 const mv=r=>r.up>0?`<i class="len">▲${r.up}</i>`:r.up<0?`<i class="xuong">▼${-r.up}</i>`:'';
 function draw(){
  const p=S.pub,me=S.me;document.body.dataset.p=p.phase;
- const k=!me?'join'+S.taken.join():p.phase==='q'?`q${p.q}${now()<p.startAt?'w':''}`:p.phase+(p.q??'')+me.name;
+ const k=!me?'join':p.phase==='q'?`q${p.q}${now()<p.startAt?'w':''}`:p.phase+(p.q??'')+me.name;
  if(k===key)return;
  const g=p.gid+'/'+p.q;if(p.phase==='q'&&cur!==g){cur=g;const o=st.get('noel-ans');mine=o?.g===g?o.a:null;ms=o?.g===g?o.ms:0}key=k;
- if(!me){m.innerHTML=head+`<div class="card"><h2>Bạn là ai?</h2><p id="er" style="color:#b00020"></p><div class="names">${S.team.map((n,i)=>`<button data-i="${i}" ${S.taken.includes(n)?'disabled':''}>${esc(n)}${S.taken.includes(n)?' (đã vào)':''}</button>`).join('')}</div></div>`;
-  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{want=S.team[b.dataset.i];R.send({t:'join',id,name:want});$('er').textContent='Đang vào phòng với tên '+want+'...'});if(want&&S.taken.includes(want)){want=null;$('er').textContent='Tên này vừa có người chọn. Bạn chọn lại nhé.'}return}
- if(p.phase==='lobby')return void(m.innerHTML=head+`<div class="card c">${FX.snowman}<h2>Chào ${esc(me.name)}!</h2><p>Bạn đã vào phòng. Giữ màn hình sáng, chờ trưởng nhóm bấm bắt đầu.</p></div>`);
+ if(!me){m.innerHTML=head+`<form class="card" id="fj"><label for="ten"><h2>Bạn tên gì nào?</h2></label><input id="ten" maxlength="24" autocomplete="off" enterkeyhint="go" placeholder="Gõ tên bạn thích" value="${esc(st.get('noel-ten')||'')}"><p id="er" role="status"></p><button class="go">Vào phòng</button></form>`;
+  $('fj').onsubmit=e=>{e.preventDefault();const n=Room.ten($('ten').value);if(!n)return void($('er').textContent='Bạn gõ tên trước nhé.');const w=why(n);if(w)return void($('er').textContent=w);want=n;st.set('noel-ten',n);$('ten').blur();R.send({t:'join',id,name:n});$('er').textContent='Đang vào phòng...'};return}
+ if(p.phase==='lobby')return void(m.innerHTML=head+`<div class="card c">${FX.snowman}<h2>Chào ${esc(me.name)}!</h2><p>Bạn đã vào phòng. Giữ màn hình sáng, chờ trưởng nhóm bấm bắt đầu.</p><button id="dt" style="margin-top:14px;background:#f6e4e6">Đổi tên</button></div>`,$('dt').onclick=()=>{S.me=null;key='';doi=true;draw()});
  if(p.phase==='q'&&now()<p.startAt)return void(m.innerHTML=`<div class="card c"><h2>Câu ${p.q+1}/${p.n}</h2><p>Chuẩn bị</p><div class="big" id="cd"></div></div>`);
  if(p.phase==='q'){m.innerHTML=`<div class="card"><div class="top"><span>Câu ${p.q+1}/${p.n}</span><span id="se"></span></div><div class="bar"><i id="ba"></i></div><h2 style="margin:14px 0 0">${esc(p.text)}</h2><div id="os">${p.opts.map((o,i)=>`<button class="o" data-o="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p id="st" class="c" style="margin-top:12px;font-weight:600"></p></div>`;
   m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pick(+b.dataset.o));mark();return}

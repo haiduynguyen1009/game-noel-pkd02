@@ -1,0 +1,17 @@
+// Kênh liên lạc giữa máy chủ phòng và điện thoại, qua trạm MQTT công cộng.
+// Mọi tin được mã hóa AES-GCM; khóa chỉ nằm trong mã QR (sau dấu #), không gửi lên trạm.
+const Room=(()=>{
+ const test=/^(localhost|127\.)/.test(location.hostname)&&new URLSearchParams(location.search).get('broker');
+ const HUBS=test?[test]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+ const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+ async function open(code,sub,pub,onmsg){
+  const[room,k]=code.split('.'),key=await crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['encrypt','decrypt']);
+  const T=x=>`pkd02noel/${room}/${x}`;
+  const hubs=HUBS.map(u=>{const c=mqtt.connect(u,{clientId:'n'+b64(rnd(12)).replace(/[-_]/g,'x'),keepalive:25,reconnectPeriod:1500,connectTimeout:8000,clean:true});
+   c.on('connect',()=>c.subscribe(T(sub)));c.on('error',()=>{});
+   c.on('message',async(t,m)=>{const at=Date.now();try{const d=new Uint8Array(m);onmsg(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12)))),at)}catch(e){if(e.name!=='OperationError')console.error(e)}});return c});
+  return{up:()=>hubs.filter(c=>c.connected).length,async send(o){const iv=rnd(12),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),m=new Uint8Array(12+e.length);m.set(iv);m.set(e,12);for(const c of hubs)if(c.connected)c.publish(T(pub),m)}};
+ }
+ return{open,code:()=>b64(rnd(9))+'.'+b64(rnd(16)),b64,un,rnd};
+})();

@@ -14,5 +14,5 @@ const Room=(()=>{
   return{up:()=>hubs.filter(c=>c.connected).length,async send(o){const iv=rnd(12),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),m=new Uint8Array(12+e.length);m.set(iv);m.set(e,12);for(const c of hubs)if(c.connected)c.publish(T(pub),m)}};
  }
  const ten=s=>String(s??'').normalize('NFC').replace(/[\p{C}\s]+/gu,' ').trim().slice(0,24).trim(),same=(a,b)=>a.toLocaleLowerCase('vi')===b.toLocaleLowerCase('vi');
- return{ten,same,open,code:()=>b64(rnd(9))+'.'+b64(rnd(16)),b64,un,rnd};
+ return{AV:['🎅','🤶','⛄','🦌','🎄','🎁','🔔','🍪','🧦','🐧','🐻','🦊'],DA:['⭐','🎄','🔔','🎁'],ten,same,open,code:()=>b64(rnd(9))+'.'+b64(rnd(16)),b64,un,rnd};
 })();

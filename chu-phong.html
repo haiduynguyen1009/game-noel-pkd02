@@ -11,7 +11,7 @@ button{font:inherit;font-weight:700;color:var(--ink);min-height:50px;border:0;bo
 .bar{height:12px;border-radius:9px;background:#f0dfe1;overflow:hidden}.bar i{display:block;height:100%;background:var(--pine)}.bar i.low{background:#e0243f}
 .o{display:flex;align-items:center;gap:12px;text-align:left;background:#fbf1f2;border:2px solid #ead3d6;border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.25;color:var(--ink)}
 .o b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--red)}
-.o.ok{background:#d8f3e4;border-color:var(--pine)}.o.ok b{background:var(--pine)}.o.me{border-color:var(--ink);border-width:3px}.o.dim{opacity:.5}
+.o.ok b{background:var(--pine)}.o.me{border-color:var(--ink);border-width:3px}.o.dim{opacity:.5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 label{display:block;font-weight:600;margin-bottom:10px}input,textarea{display:block;width:100%;font:inherit;padding:8px 12px;border:2px solid #dcc3c7;border-radius:10px;color:inherit;background:#fff}fieldset{border:0;border-top:2px solid #ead3d6;margin:0;padding:14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}fieldset label:first-child,fieldset label:last-of-type{grid-column:1/-1}.good input{border-color:var(--pine)}
 
@@ -27,11 +27,12 @@ ol{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.fin{columns:1}
 li{break-inside:avoid;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid #ecd9dc}li b:last-child{text-align:right;white-space:nowrap}
 li em{font-style:normal;color:var(--pine);font-weight:700}.t3{background:#fff0c2}
 .fin li{grid-template-columns:44px minmax(0,1fr) 150px 170px;padding:5px 10px}.fin li span+span{text-align:right}
+.o{border:0;color:#fff;font-weight:700;box-shadow:inset 0 -5px 0 #0003}.o b{background:#fff3;font-size:20px}.k0{background:#d3203b}.k1{background:#1c66c9}.k2{background:#b06f00}.k3{background:#158048}.o.ok{outline:5px solid #ffc93c}.o.ok b{background:#fff3}.o.dim{opacity:.32}.o.me{outline:4px solid var(--ink)}
 select{font:inherit;min-height:44px;border-radius:10px;padding:4px 10px;max-width:100%}
 .alt{background:#f6e4e6}.w{color:#b00020;font-weight:600}
 @media(max-width:760px){.two,.opts{grid-template-columns:minmax(0,1fr)}ol{columns:1}.fin li{grid-template-columns:34px minmax(0,1fr) auto}.fin li span+span{display:none}}
 </style></head><body><main id="m"><h2>Đang mở phòng...</h2></main>
-<script src="qrcode.js"></script><script src="mqtt.min.js"></script><script src="room.js?v=5"></script><script src="fx.js?v=5"></script>
+<script src="qrcode.js"></script><script src="mqtt.min.js"></script><script src="room.js?v=6"></script><script src="fx.js?v=6"></script><script src="snd.js?v=6"></script>
 <script>{
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('vi-VN');
 const POS=[[150,84],[124,108],[176,108],[150,152],[100,176],[200,176],[72,254],[122,266],[178,266],[228,254]];
@@ -47,7 +48,7 @@ function cast(){lastPub=Date.now();st.set('noel-room',S);if(!R)return;const p={.
  R.send({pub:p,full:Object.keys(S.players).length>=max(),players:Object.fromEntries(Object.entries(S.players).map(([i,x])=>[i,x.name])),done:Object.keys(S.ans[p.q]||{})})}
 function got(m){
  const id=String(m.id||'').slice(0,20),p=S.pub;if(!id||id==='__proto__')return;
- if(m.t==='join'){const n=Room.ten(m.name);if(!n||Object.entries(S.players).some(([i,x])=>i!==id&&Room.same(x.name,n))||(S.players[id]?p.phase!=='lobby':Object.keys(S.players).length>=max()))return cast();S.players[id]={name:n};cast();draw()}
+ if(m.t==='join'){const n=Room.ten(m.name);if(!n||Object.entries(S.players).some(([i,x])=>i!==id&&Room.same(x.name,n))||(S.players[id]?p.phase!=='lobby':Object.keys(S.players).length>=max()))return cast();S.players[id]={name:n,av:Math.max(0,Math.min(11,m.av|0))};cast();draw()}
  if(m.t==='ans'){const el=Date.now()-p.startAt;if(!S.players[id]||p.phase!=='q'||m.gid!==p.gid||m.q!==p.q||!p.opts.includes(m.a)||!(m.ms>=0&&m.ms<=C.giay*1000))return;
   const g=S.ans[p.q]??={};if(!g[id]){g[id]={a:m.a,t:Math.max(m.ms,el-4000)};cast()}}
 }
@@ -56,10 +57,11 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)
 const names=()=>Object.values(S.players).map(p=>p.name);
 // Tính điểm: trong mỗi câu, ai đúng thì xếp theo tốc độ: nhanh nhất 15, nhì 14, ba 13...
 function score(upto){
- const R=Object.fromEntries(Object.entries(S.players).map(([i,p])=>[i,{name:p.name,pts:0,ok:0,ms:0,gain:0,fast:0}]));
+ const R=Object.fromEntries(Object.entries(S.players).map(([i,p])=>[i,{name:p.name,av:p.av|0,st:0,pts:0,ok:0,ms:0,gain:0,fast:0}]));
  for(let q=0;q<=upto;q++){
   const good=Object.entries(S.ans[q]||{}).filter(([i,a])=>R[i]&&a.a===C.cau[q][1][0]).sort((a,b)=>a[1].t-b[1].t);
-  good.forEach(([i,a],k)=>{const g=Math.max(1,max()-k),r=R[i];r.pts+=g;r.ok++;r.ms+=a.t;if(q===upto){r.gain=g;r.fast=k+1}});
+  for(const i in R)if(!good.some(g=>g[0]===i))R[i].st=0;
+  good.forEach(([i,a],k)=>{const g=Math.max(1,max()-k),r=R[i];r.pts+=g;r.ok++;r.st++;r.ms+=a.t;if(q===upto){r.gain=g;r.fast=k+1}});
  }
  const L=Object.values(R).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.ms-b.ms||a.name.localeCompare(b.name,'vi'));L.forEach((r,i)=>r.rank=i+1);return L;
 }
@@ -71,27 +73,34 @@ function money(L){
 }
 const mv=r=>r.up>0?`<i class="len">▲${r.up}</i>`:r.up<0?`<i class="xuong">▼${-r.up}</i>`:'';
 const withMove=q=>{const L=score(q);if(q>0){const o=Object.fromEntries(score(q-1).map(r=>[r.name,r.rank]));L.forEach(r=>r.up=o[r.name]-r.rank)}return L};
-const ask=q=>{const[t,o]=C.cau[q],s=Date.now()+3500;return setPub({phase:'q',q,n:C.cau.length,text:t,opts:mix(o),startAt:s,endAt:s+C.giay*1000})};
+const ask=q=>{const[t,o]=C.cau[q],s=Date.now()+5000;return setPub({phase:'q',q,n:C.cau.length,text:t,opts:mix(o),startAt:s,endAt:s+C.giay*1000})};
 function reveal(){if(S.pub.phase!=='q')return;const p=S.pub,c=C.cau[p.q];setPub({phase:'reveal',q:p.q,n:p.n,text:p.text,opts:p.opts,right:c[1][0],note:c[2],rows:withMove(p.q)})}
-const final=()=>{const rows=score(C.cau.length-1);money(rows);return setPub({phase:'final',q:C.cau.length,n:C.cau.length,rows})};
-const next=()=>{const p=S.pub;if(p.phase==='lobby'&&names().length)ask(0);else if(p.phase==='reveal')p.q+1<C.cau.length?ask(p.q+1):final()};
+const final=()=>{const rows=score(C.cau.length-1);money(rows);return setPub({phase:'podium',at:Date.now(),q:C.cau.length,n:C.cau.length,rows})};
+const full=()=>setPub({...S.pub,phase:'final'});
+const next=()=>{const p=S.pub;if(p.phase==='podium')return full();if(p.phase==='lobby'&&names().length)ask(0);else if(p.phase==='reveal')p.q+1<C.cau.length?ask(p.q+1):final()};
 const btn=(id,f)=>{const b=$(id);if(b)b.onclick=f};
 function draw(){
- document.body.dataset.p=S.pub.phase;const p=S.pub,k=p.phase==='lobby'?'l'+names().join():p.phase+p.q+(p.phase==='q'&&Date.now()<p.startAt?'w':'');if(k===key)return;key=k;
+ document.body.dataset.p=S.pub.phase;const p=S.pub,k=p.phase==='lobby'?'l'+names().join():p.phase+p.q+(p.phase==='q'&&Date.now()<p.startAt?'w':'');if(k===key)return;const kp=key;key=k;
+ if(p.phase!=='lobby'||kp[0]!=='l'){const w=p.phase==='q'&&Date.now()<p.startAt;Snd.mode(w?'wait':p.phase,p.endAt)}
  if(p.phase==='lobby'){
   const n=names(),U=link();
-  m.innerHTML=`<div class="two"><div class="card"><h1>Thắp sáng cây thông PKD02</h1><div class="two" style="margin-top:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div id="qr"></div><div><p><b>1.</b> Mở camera, quét mã QR</p><p><b>2.</b> Gõ tên của bạn</p><p><b>3.</b> Chờ bắt đầu. WiFi hay 4G đều được</p><button class="alt" id="cl" style="margin-top:10px">Chép link gửi nhóm</button><p id="nt" style="margin-top:10px"></p></div></div><h2 style="margin-top:18px;font-size:26px">${n.length}/${max()} người đã vào</h2><div class="chips">${Object.entries(S.players).map(([i,x])=>`<button data-k="${esc(i)}" title="Bấm để mời ra khỏi phòng">${esc(x.name)}</button>`).join('')}</div><button class="go" id="nx" ${n.length?'':'disabled'}>Bắt đầu</button> <button class="alt" id="ed">Sửa câu hỏi</button></div>${tree(10)}</div>`;
+  m.innerHTML=`<div class="two"><div class="card"><h1>Thắp sáng cây thông PKD02</h1><div class="two" style="margin-top:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div id="qr"></div><div><p><b>1.</b> Mở camera, quét mã QR</p><p><b>2.</b> Gõ tên của bạn</p><p><b>3.</b> Chờ bắt đầu. WiFi hay 4G đều được</p><button class="alt" id="cl" style="margin-top:10px">Chép link gửi nhóm</button><p id="nt" style="margin-top:10px"></p></div></div><h2 style="margin-top:18px;font-size:26px">${n.length}/${max()} người đã vào</h2><div class="chips">${Object.entries(S.players).map(([i,x])=>`<button data-k="${esc(i)}" title="Bấm để mời ra khỏi phòng">${Room.AV[x.av|0]} ${esc(x.name)}</button>`).join('')}</div><button class="go" id="nx" ${n.length?'':'disabled'}>Bắt đầu</button> <button class="alt" id="ed">Sửa câu hỏi</button></div>${tree(10)}</div>`;
   if(U&&window.qrcode){const q=qrcode(0,'M');q.addData(U);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:2})}
   m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{delete S.players[b.dataset.k];cast();draw()});btn('ed',edit);btn('cl',async()=>{try{await navigator.clipboard.writeText(U);$('cl').textContent='Đã chép'}catch{$('cl').textContent='Không chép được'}});
  }else if(p.phase==='q'){
   const w=Date.now()<p.startAt;
-  m.innerHTML=`<div class="two"><div class="card"><div class="row"><b>Câu ${p.q+1}/${p.n}</b><b id="se"></b></div><div class="bar" style="margin:8px 0 18px"><i id="ba"></i></div>${w?'<h2>Chuẩn bị...</h2>':`<h2>${esc(p.text)}</h2><div class="opts">${p.opts.map((o,i)=>`<div class="o"><b>${'ABCD'[i]}</b>${esc(o)}</div>`).join('')}</div>`}<p id="ct" style="font-weight:700"></p></div>${tree(p.q)}</div>`;
+  m.innerHTML=`<div class="two"><div class="card"><div class="row"><b>Câu ${p.q+1}/${p.n}</b><b id="se"></b></div><div class="bar" style="margin:8px 0 18px"><i id="ba"></i></div>${w?`<h2 style="font-size:clamp(30px,4vw,54px)">${esc(p.text)}</h2><p style="margin-top:16px;font-size:20px">Đọc kỹ nhé, đáp án sắp mở...</p>`:`<h2>${esc(p.text)}</h2><div class="opts">${p.opts.map((o,i)=>`<div class="o k${i}"><b>${Room.DA[i]}</b>${esc(o)}</div>`).join('')}</div>`}<p id="ct" style="font-weight:700"></p></div>${tree(p.q)}</div>`;
  }else if(p.phase==='reveal'){
   if(p.rows.some(r=>r.gain))FX.party(110);
-  m.innerHTML=`<div class="card"><p><b>Câu ${p.q+1}/${p.n}.</b> ${esc(p.text)}</p><div class="opts">${p.opts.map((o,i)=>`<div class="o ${o===p.right?'ok':'dim'}"><b>${'ABCD'[i]}</b>${esc(o)}</div>`).join('')}</div><div class="row"><p>${esc(p.note)}</p><button class="go" id="nx">${p.q+1<p.n?'Câu tiếp theo':'Xem kết quả chung cuộc'}</button></div></div><div class="card"><h2 style="font-size:26px;margin-bottom:8px">Bảng xếp hạng sau câu ${p.q+1}</h2><ol class="bxh">${p.rows.map(r=>`<li class="${r.rank<4?'t3':''}" style="animation-delay:${r.rank*.05}s"><b>${r.rank}</b><span>${esc(r.name)} ${r.gain?`<em>+${r.gain}</em>`:''} ${mv(r)}</span><b>${r.pts} điểm</b></li>`).join('')}</ol></div>`;
+  const an=S.ans[p.q]||{},dem=p.opts.map(o=>Object.entries(an).filter(([i,a])=>S.players[i]&&a.a===o).length),dm=Math.max(1,...dem),nn=p.rows.find(r=>r.fast===1),na=nn&&Object.entries(an).find(([i])=>S.players[i]?.name===nn.name)?.[1];
+  m.innerHTML=`<div class="card"><p><b>Câu ${p.q+1}/${p.n}.</b> ${esc(p.text)}</p><div class="opts">${p.opts.map((o,i)=>`<div class="o k${i} ${o===p.right?'ok':'dim'}"><b>${Room.DA[i]}</b>${esc(o)}</div>`).join('')}</div><div class="cot" style="grid-template-columns:repeat(${p.opts.length},minmax(0,1fr))">${p.opts.map((o,i)=>`<div>${dem[i]}<i class="k${i}" style="height:${dem[i]/dm*78}%"></i>${Room.DA[i]}${o===p.right?' ✔':''}</div>`).join('')}</div><div class="row"><p>${esc(p.note)}${nn?`<br><b>⚡ Nhanh nhất: ${Room.AV[nn.av]} ${esc(nn.name)}, ${(na.t/1000).toFixed(1).replace('.',',')} giây</b>`:''}</p><button class="go" id="nx">${p.q+1<p.n?'Câu tiếp theo':'Xem kết quả chung cuộc'}</button></div></div><div class="card"><h2 style="font-size:26px;margin-bottom:8px">Bảng xếp hạng sau câu ${p.q+1}</h2><ol class="bxh">${p.rows.map(r=>`<li class="${r.rank<4?'t3':''}" style="animation-delay:${r.rank*.05}s"><b>${r.rank}</b><span>${Room.AV[r.av]} ${esc(r.name)} ${r.st>2?`🔥${r.st}`:''} ${r.gain?`<em>+${r.gain}</em>`:''} ${mv(r)}</span><b>${r.pts} điểm</b></li>`).join('')}</ol></div>`;
+ }else if(p.phase==='podium'){
+  const T=[[1,5,150,'#e3e7ee'],[0,9,215,'#ffc93c'],[2,2,105,'#e0a06a']];
+  m.innerHTML=`<h1 style="text-align:center">Top 3 xuất sắc nhất</h1><div class="buc">${T.map(([i,d,h,c])=>{const r=p.rows[i];return r?`<div style="animation-delay:${d}s"><div class="mat">${Room.AV[r.av]}</div><h3>${esc(r.name)}</h3><div class="be" style="min-height:${h}px;background:${c}"><b>${r.rank}</b>${r.pts} điểm<br>${nf(r.money)}đ</div></div>`:'<div></div>'}).join('')}</div><div style="text-align:center"><button class="go" id="nx">Xem bảng đầy đủ</button></div>`;
+  [2,5,9].forEach((s,i)=>setTimeout(()=>S.pub.phase==='podium'&&FX.party(60+i*70,i===2?6:0),s*1000));
  }else{
   FX.party(160,p.rows.length*.3+7);
-  m.innerHTML=`<div class="two"><div class="card"><h2>Kết quả chung cuộc</h2><ol class="fin" style="margin:10px 0 16px">${p.rows.map(r=>`<li class="${r.rank<4?'t3':''}" style="animation-delay:${(p.rows.length-r.rank)*.3}s"><b>${r.rank}</b><span>${esc(r.name)}</span><span>${r.pts} điểm</span><b>${nf(r.money)}đ</b></li>`).join('')}</ol><div class="row" style="justify-content:start"><button class="go" id="cp">Chép gửi nhóm</button><button class="alt" id="dl">Tải bảng Excel (CSV)</button><button class="alt" id="rs">Chơi lại từ đầu</button></div></div>${tree(10)}</div>`;
+  m.innerHTML=`<div class="two"><div class="card"><h2>Kết quả chung cuộc</h2><ol class="fin" style="margin:10px 0 16px">${p.rows.map(r=>`<li class="${r.rank<4?'t3':''}" style="animation-delay:${(p.rows.length-r.rank)*.3}s"><b>${r.rank}</b><span>${Room.AV[r.av]} ${esc(r.name)}</span><span>${r.pts} điểm</span><b>${nf(r.money)}đ</b></li>`).join('')}</ol><div class="row" style="justify-content:start"><button class="go" id="cp">Chép gửi nhóm</button><button class="alt" id="dl">Tải bảng Excel (CSV)</button><button class="alt" id="rs">Chơi lại từ đầu</button></div></div>${tree(10)}</div>`;
   btn('cp',async()=>{const t='KẾT QUẢ GAME NOEL PKD02\n\n'+p.rows.map(r=>`${r.rank}. ${r.name}: ${r.pts} điểm, nhận ${nf(r.money)}đ doanh số`).join('\n')+'\n\nChúc cả đội Giáng sinh vui vẻ!';try{await navigator.clipboard.writeText(t);$('cp').textContent='Đã chép'}catch{$('cp').textContent='Không chép được, hãy bôi đen bảng'}});
   btn('dl',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffHạng;Họ tên;Điểm;Số câu đúng;Doanh số được chia\n'+p.rows.map(r=>[r.rank,'"'+(/^[=+@-]/.test(r.name)?"'":'')+r.name.replace(/"/g,'""')+'"',r.pts,r.ok,r.money].join(';')).join('\n')],{type:'text/csv'}));a.download='Ket qua game Noel PKD02.csv';a.click()});
   let sure=0;btn('rs',()=>{if(!sure++){$('rs').textContent='Xóa kết quả này? Bấm lần nữa';return}S={...S,pub:{phase:'lobby',gid:Room.b64(Room.rnd(6))},ans:{}};cast();draw()});
@@ -115,6 +124,7 @@ function edit(){
 function loop(){
  if(editing)return;const p=S.pub,t=Date.now();if(t-lastPub>=1000)cast();
  const up=R?.up()||0;if($('nt')){$('nt').textContent=up?'Phòng đã mở, sẵn sàng đón người chơi.':'Đang kết nối mạng...';$('nt').className=up?'':'w'}
+ if(p.phase==='podium'&&t-p.at>16000)return void full();
  if(p.phase!=='q')return;const n=Object.keys(S.players).length,a=Object.keys(S.ans[p.q]||{}).filter(i=>S.players[i]).length;
  if($('ct')&&t>=p.startAt)$('ct').textContent=(up?'':'Mất mạng, đang nối lại. ')+`${a}/${n} người đã trả lời`;
  if(t>p.endAt+1500||(n&&a>=n))reveal();

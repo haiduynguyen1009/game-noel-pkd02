@@ -10,7 +10,7 @@ main{position:relative;z-index:1}
 @keyframes den{50%{opacity:.3;box-shadow:none}}
 #xe{position:fixed;left:0;top:44px;width:clamp(210px,27vw,400px);pointer-events:none;z-index:3;animation:bay 17s linear infinite}
 #xe svg{display:block;width:100%;animation:nhun 1.3s ease-in-out infinite alternate}
-body[data-p=q] #xe,body[data-p=reveal] #xe{display:none}
+body[data-p=q] #xe,body[data-p=reveal] #xe,body[data-p=podium] #xe{display:none}
 @keyframes bay{from{transform:translate(-110%,40px)}35%{transform:translate(25vw,0)}65%,to{transform:translate(105vw,20px)}}
 @keyframes nhun{from{transform:translateY(-7px) rotate(-3deg)}to{transform:translateY(7px) rotate(2deg)}}
 .chan{transform-box:fill-box;transform-origin:50% 0;animation:chay .35s ease-in-out infinite alternate}.chan.b2{animation-direction:alternate-reverse}
@@ -24,6 +24,10 @@ body[data-p=q] #xe,body[data-p=reveal] #xe{display:none}
 .chips button:last-child{animation:hien .5s cubic-bezier(.2,2.4,.5,1)}
 .big{animation:bum .7s cubic-bezier(.2,1.9,.4,1)}@keyframes bum{from{transform:scale(.2) rotate(-12deg)}}
 .money{animation:bum .9s .25s cubic-bezier(.2,1.9,.4,1) backwards}
+.cot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;height:104px;align-items:end;margin:10px 0 2px}.cot div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-weight:800;font-size:20px}.cot i{display:block;border-radius:10px 10px 0 0;min-height:6px;transform-origin:bottom;animation:moc .8s cubic-bezier(.2,1.5,.5,1) backwards}@keyframes moc{from{transform:scaleY(0)}}
+.buc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;max-width:860px;width:100%;margin:0 auto;text-align:center}.buc>div{animation:len .7s cubic-bezier(.2,1.5,.5,1) backwards}@keyframes len{from{opacity:0;transform:translateY(60vh)}}
+.buc .mat{font-size:clamp(52px,9vw,104px);line-height:1.1;animation:nhay .5s ease-in-out infinite alternate}.buc h3{margin:4px 0 10px;font-size:clamp(17px,2.3vw,28px);line-height:1.15;overflow-wrap:anywhere}.buc .be{border-radius:18px 18px 0 0;color:#2b1014;padding:14px 8px;font-weight:800;font-size:clamp(15px,1.9vw,22px);line-height:1.25}.buc .be b{display:block;font-size:clamp(40px,6vw,72px);line-height:1}
+.lua{display:inline-block;background:#ffe3c2;color:#8a3b00;border-radius:99px;padding:2px 12px;font-weight:700}
 .len,.xuong{font-style:normal;font-weight:700;font-size:.85em;color:#0f6b45;white-space:nowrap}.xuong{color:#b00020}
 .bxh li{animation:vao .35s ease-out backwards}
 .fin li{animation:vao .5s cubic-bezier(.2,1.4,.5,1) backwards}@keyframes vao{from{opacity:0;transform:translateX(-60px)}}

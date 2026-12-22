@@ -11,7 +11,7 @@ button{font:inherit;font-weight:700;color:var(--ink);min-height:50px;border:0;bo
 .bar{height:12px;border-radius:9px;background:#f0dfe1;overflow:hidden}.bar i{display:block;height:100%;background:var(--pine)}.bar i.low{background:#e0243f}
 .o{display:flex;align-items:center;gap:12px;text-align:left;background:#fbf1f2;border:2px solid #ead3d6;border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.25;color:var(--ink)}
 .o b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--red)}
-.o.ok{background:#d8f3e4;border-color:var(--pine)}.o.ok b{background:var(--pine)}.o.me{border-color:var(--ink);border-width:3px}.o.dim{opacity:.5}
+.o.ok b{background:var(--pine)}.o.me{border-color:var(--ink);border-width:3px}.o.dim{opacity:.5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 main{max-width:480px;margin:auto;padding:44px 16px 32px;display:grid;gap:14px}
@@ -20,9 +20,11 @@ h1{font-size:34px;text-align:center}h2{font-size:23px;margin-bottom:12px}
 .c{text-align:center}.big{font-size:84px;line-height:1;font-weight:800;color:var(--red)}.money{font-size:34px;font-weight:800;color:var(--pine);line-height:1.1}
 #os{display:grid;gap:10px;margin-top:14px}.o{width:100%;min-height:58px;font-size:18px}.top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
 ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:7px 8px;border-bottom:1px solid #ecd9dc;font-size:16px}li em{font-style:normal;font-weight:700;color:var(--pine)}.toi{background:#fff0c2;border-radius:10px;font-weight:700}
+.o{border:0;color:#fff;font-weight:700;box-shadow:inset 0 -5px 0 #0003}.o b{background:#fff3;font-size:20px}.k0{background:#d3203b}.k1{background:#1c66c9}.k2{background:#b06f00}.k3{background:#158048}.o.ok{outline:5px solid #ffc93c}.o.ok b{background:#fff3}.o.dim{opacity:.32}.o.me{outline:4px solid var(--ink)}
+.av{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}.av button{padding:0;min-height:48px;font-size:27px;background:#fbf1f2}.av .chon{background:var(--gold);transform:scale(1.1)}
 #net{background:var(--gold);color:var(--ink);text-align:center;font-weight:700;padding:8px}
 </style></head><body><div id="net" hidden>Mất kết nối với chủ phòng, đang thử lại.</div><main id="m"></main>
-<script src="mqtt.min.js"></script><script src="room.js?v=5"></script><script src="fx.js?v=5"></script>
+<script src="mqtt.min.js"></script><script src="room.js?v=6"></script><script src="fx.js?v=6"></script>
 <script>{
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('vi-VN');
 const st={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -38,12 +40,14 @@ function got(m,at){
  if(want&&!nm&&$('er')){const w=why(want);if(w){want=null;$('er').textContent=w}}
 }
 setInterval(()=>{ // gửi lại tới khi chủ phòng xác nhận
- if(R&&want)R.send({t:'join',id,name:want});
+ if(R&&want)R.send({t:'join',id,name:want,av});
  if(R&&S?.pub.phase==='q'&&mine!==null&&!S.done.includes(id))R.send({t:'ans',id,q:S.pub.q,gid:S.pub.gid,a:mine,ms});
  $('net').hidden=!code||!last||Date.now()-last<5000;
 },900);
 const head='<h1>Thắp sáng cây thông PKD02</h1>';
-let cur='';
+let cur='',av=st.get('noel-av')??(Math.random()*12|0);
+const D=Room.DA,A=r=>Room.AV[r.av|0]||'',any=a=>a[Math.random()*a.length|0],rung=x=>{try{navigator.vibrate?.(x)}catch{}};
+const DUNG=['Quá đỉnh!','Nhanh như tuần lộc!','Chuẩn không cần chỉnh!','Ông già Noel phục bạn!'],SAI=['Tiếc quá, câu sau gỡ nhé!','Suýt nữa thì đúng!','Không sao, còn nước còn tát!','Người tuyết cũng từng sai mà!'];
 const why=n=>S.taken.some(x=>Room.same(x,n))?'Tên này có người dùng rồi, bạn chọn tên khác nhé.':S.full&&!doi?'Phòng đã đủ người. Bạn báo trưởng nhóm nhé.':'';
 const mv=r=>r.up>0?`<i class="len">▲${r.up}</i>`:r.up<0?`<i class="xuong">▼${-r.up}</i>`:'';
 function draw(){
@@ -51,15 +55,17 @@ function draw(){
  const k=!me?'join':p.phase==='q'?`q${p.q}${now()<p.startAt?'w':''}`:p.phase+(p.q??'')+me.name;
  if(k===key)return;
  const g=p.gid+'/'+p.q;if(p.phase==='q'&&cur!==g){cur=g;const o=st.get('noel-ans');mine=o?.g===g?o.a:null;ms=o?.g===g?o.ms:0}key=k;
- if(!me){m.innerHTML=head+`<form class="card" id="fj"><label for="ten"><h2>Bạn tên gì nào?</h2></label><input id="ten" maxlength="24" autocomplete="off" enterkeyhint="go" placeholder="Gõ tên bạn thích" value="${esc(st.get('noel-ten')||'')}"><p id="er" role="status"></p><button class="go">Vào phòng</button></form>`;
-  $('fj').onsubmit=e=>{e.preventDefault();const n=Room.ten($('ten').value);if(!n)return void($('er').textContent='Bạn gõ tên trước nhé.');const w=why(n);if(w)return void($('er').textContent=w);want=n;st.set('noel-ten',n);$('ten').blur();R.send({t:'join',id,name:n});$('er').textContent='Đang vào phòng...'};return}
- if(p.phase==='lobby')return void(m.innerHTML=head+`<div class="card c">${FX.snowman}<h2>Chào ${esc(me.name)}!</h2><p>Bạn đã vào phòng. Giữ màn hình sáng, chờ trưởng nhóm bấm bắt đầu.</p><button id="dt" style="margin-top:14px;background:#f6e4e6">Đổi tên</button></div>`,$('dt').onclick=()=>{S.me=null;key='';doi=true;draw()});
- if(p.phase==='q'&&now()<p.startAt)return void(m.innerHTML=`<div class="card c"><h2>Câu ${p.q+1}/${p.n}</h2><p>Chuẩn bị</p><div class="big" id="cd"></div></div>`);
- if(p.phase==='q'){m.innerHTML=`<div class="card"><div class="top"><span>Câu ${p.q+1}/${p.n}</span><span id="se"></span></div><div class="bar"><i id="ba"></i></div><h2 style="margin:14px 0 0">${esc(p.text)}</h2><div id="os">${p.opts.map((o,i)=>`<button class="o" data-o="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p id="st" class="c" style="margin-top:12px;font-weight:600"></p></div>`;
+ if(!me){m.innerHTML=head+`<form class="card" id="fj"><label for="ten"><h2>Bạn tên gì nào?</h2></label><input id="ten" maxlength="24" autocomplete="off" enterkeyhint="go" placeholder="Gõ tên bạn thích" value="${esc(st.get('noel-ten')||'')}"><div class="av" role="group" aria-label="Chọn nhân vật">${Room.AV.map((x,i)=>`<button type="button" data-av="${i}" aria-label="Nhân vật ${i+1}" class="${i===av?'chon':''}">${x}</button>`).join('')}</div><p id="er" role="status"></p><button class="go">Vào phòng</button></form>`;
+  m.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{av=+b.dataset.av;st.set('noel-av',av);m.querySelectorAll('[data-av]').forEach(z=>z.classList.toggle('chon',z===b))});
+  $('fj').onsubmit=e=>{e.preventDefault();const n=Room.ten($('ten').value);if(!n)return void($('er').textContent='Bạn gõ tên trước nhé.');const w=why(n);if(w)return void($('er').textContent=w);want=n;st.set('noel-ten',n);$('ten').blur();R.send({t:'join',id,name:n,av});$('er').textContent='Đang vào phòng...'};return}
+ if(p.phase==='lobby')return void(m.innerHTML=head+`<div class="card c">${FX.snowman}<h2>${Room.AV[av]} Chào ${esc(me.name)}!</h2><p>Bạn đã vào phòng. Giữ màn hình sáng, chờ trưởng nhóm bấm bắt đầu.</p><button id="dt" style="margin-top:14px;background:#f6e4e6">Đổi tên</button></div>`,$('dt').onclick=()=>{S.me=null;key='';doi=true;draw()});
+ if(p.phase==='q'&&now()<p.startAt)return void(m.innerHTML=`<div class="card c"><p><b>Câu ${p.q+1}/${p.n}</b></p><h2 style="margin:10px 0">${esc(p.text)}</h2><p>Đáp án mở sau</p><div class="big" id="cd"></div></div>`);
+ if(p.phase==='q'){m.innerHTML=`<div class="card"><div class="top"><span>Câu ${p.q+1}/${p.n}</span><span id="se"></span></div><div class="bar"><i id="ba"></i></div><h2 style="margin:14px 0 0">${esc(p.text)}</h2><div id="os">${p.opts.map((o,i)=>`<button class="o k${i}" data-o="${i}"><b>${D[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p id="st" class="c" style="margin-top:12px;font-weight:600"></p></div>`;
   m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pick(+b.dataset.o));mark();return}
  const r=p.rows.find(x=>x.name===me.name);
- if(p.phase==='reveal'){const g=r?.gain||0;if(g)FX.party(g>12?130:70);m.innerHTML=`<div class="card c"><h2>${g?`Đúng, nhanh thứ ${r.fast}!`:mine===null?'Bạn chưa kịp trả lời':'Chưa đúng rồi'}</h2><div class="big">+${g}</div><p>Đáp án: <b>${esc(p.right)}</b></p><p>${esc(p.note)}</p><p style="margin-top:14px;font-size:20px"><b>Hạng ${r?.rank??'-'}</b>, tổng ${r?.pts??0} điểm ${r?mv(r):''}</p></div><div class="card"><h2>Bảng xếp hạng</h2><ol class="bxh">${p.rows.map(x=>`<li class="${x.name===me.name?'toi':''}" style="animation-delay:${x.rank*.04}s"><b>${x.rank}</b><span>${esc(x.name)} ${x.gain?`<em>+${x.gain}</em>`:''} ${mv(x)}</span><b>${x.pts}</b></li>`).join('')}</ol></div>`;scrollTo(0,0);return}
- if(p.phase==='final')FX.party(120,r?.rank<4?9:4),m.innerHTML=head+`<div class="card c"><h2>${esc(me.name)}</h2><p>Hạng chung cuộc</p><div class="big">${r?.rank??'-'}</div><p>${r?.pts??0} điểm, đúng ${r?.ok??0}/${p.n} câu</p><p style="margin-top:14px">Quà doanh số của bạn</p><div class="money">${nf(r?.money??0)}đ</div><p style="margin-top:14px">Chúc bạn Giáng sinh vui vẻ!</p></div>`;
+ if(p.phase==='reveal'){const g=r?.gain||0;if(g)FX.party(g>12?130:70);rung(g?[60,40,120]:300);const tr=r&&p.rows[r.rank-2];m.innerHTML=`<div class="card c"><h2>${g?`Đúng, nhanh thứ ${r.fast}!`:mine===null?'Bạn chưa kịp trả lời':'Chưa đúng rồi'}</h2><p>${g?any(DUNG):any(SAI)}</p><div class="big">+${g}</div>${r?.st>1?`<p><span class="lua">🔥 Đúng ${r.st} câu liên tiếp</span></p>`:''}<p>Đáp án: <b>${esc(p.right)}</b></p><p>${esc(p.note)}</p><p style="margin-top:14px;font-size:20px"><b>Hạng ${r?.rank??'-'}</b>, tổng ${r?.pts??0} điểm ${r?mv(r):''}</p><p>${!r?'':r.rank===1?'Bạn đang dẫn đầu, giữ vững nhé!':`Còn ${tr.pts-r.pts} điểm nữa là bằng ${esc(tr.name)}`}</p></div><div class="card"><h2>Bảng xếp hạng</h2><ol class="bxh">${p.rows.map(x=>`<li class="${x.name===me.name?'toi':''}" style="animation-delay:${x.rank*.04}s"><b>${x.rank}</b><span>${A(x)} ${esc(x.name)} ${x.gain?`<em>+${x.gain}</em>`:''} ${mv(x)}</span><b>${x.pts}</b></li>`).join('')}</ol></div>`;scrollTo(0,0);return}
+ if(p.phase==='podium'){rung([80,60,80,60,200]);m.innerHTML=head+`<div class="card c">${FX.snowman}<h2>Nhìn lên màn hình lớn!</h2><p>Đang công bố top 3. Hạng và quà của bạn sẽ hiện ngay sau đó.</p></div>`;return}
+ if(p.phase==='final')FX.party(120,r?.rank<4?9:4),m.innerHTML=head+`<div class="card c"><h2>${Room.AV[av]} ${esc(me.name)}</h2><p>Hạng chung cuộc</p><div class="big">${r?.rank??'-'}</div><p>${r?.pts??0} điểm, đúng ${r?.ok??0}/${p.n} câu</p><p style="margin-top:14px">Quà doanh số của bạn</p><div class="money">${nf(r?.money??0)}đ</div><p style="margin-top:14px">Chúc bạn Giáng sinh vui vẻ!</p></div>`;
 }
 function mark(msg){const p=S.pub;m.querySelectorAll('[data-o]').forEach(b=>{b.disabled=mine!==null;b.classList.toggle('me',p.opts[b.dataset.o]===mine);b.classList.toggle('dim',mine!==null&&p.opts[b.dataset.o]!==mine)});const s=$('st');if(s)s.textContent=msg??(mine!==null?'Đã chốt đáp án, chờ cả đội nhé.':'')}
 function pick(a){const p=S.pub,t=now()-p.startAt;if(mine!==null||t<0||t>p.dur)return;mine=p.opts[a];ms=t;st.set('noel-ans',{g:cur,a:mine,ms});mark();R.send({t:'ans',id,q:p.q,gid:p.gid,a:mine,ms})}

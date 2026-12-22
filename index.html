@@ -14,14 +14,14 @@ button{font:inherit;font-weight:700;color:var(--ink);min-height:50px;border:0;bo
 .o.ok{background:#d8f3e4;border-color:var(--pine)}.o.ok b{background:var(--pine)}.o.me{border-color:var(--ink);border-width:3px}.o.dim{opacity:.5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-main{max-width:480px;margin:auto;padding:18px 16px 32px;display:grid;gap:14px}
+main{max-width:480px;margin:auto;padding:44px 16px 32px;display:grid;gap:14px}
 h1{font-size:34px;text-align:center}h2{font-size:23px;margin-bottom:12px}
 .names{display:grid;gap:8px}.names button{background:#fbf1f2;border:2px solid #ead3d6;text-align:left}.names button:disabled{opacity:.4}
 .c{text-align:center}.big{font-size:84px;line-height:1;font-weight:800;color:var(--red)}.money{font-size:34px;font-weight:800;color:var(--pine);line-height:1.1}
 #os{display:grid;gap:10px;margin-top:14px}.o{width:100%;min-height:58px;font-size:18px}.top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
 #net{background:var(--gold);color:var(--ink);text-align:center;font-weight:700;padding:8px}
 </style></head><body><div id="net" hidden>Mất kết nối với chủ phòng, đang thử lại.</div><main id="m"></main>
-<script src="mqtt.min.js"></script><script src="room.js"></script>
+<script src="mqtt.min.js"></script><script src="room.js"></script><script src="fx.js"></script>
 <script>{
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('vi-VN');
 const st={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -43,19 +43,19 @@ setInterval(()=>{ // gửi lại tới khi chủ phòng xác nhận
 const head='<h1>Thắp sáng cây thông PKD02</h1>';
 let cur='';
 function draw(){
- const p=S.pub,me=S.me;
+ const p=S.pub,me=S.me;document.body.dataset.p=p.phase;
  const k=!me?'join'+S.taken.join():p.phase==='q'?`q${p.q}${now()<p.startAt?'w':''}`:p.phase+(p.q??'')+me.name;
  if(k===key)return;
  const g=p.gid+'/'+p.q;if(p.phase==='q'&&cur!==g){cur=g;const o=st.get('noel-ans');mine=o?.g===g?o.a:null;ms=o?.g===g?o.ms:0}key=k;
  if(!me){m.innerHTML=head+`<div class="card"><h2>Bạn là ai?</h2><p id="er" style="color:#b00020"></p><div class="names">${S.team.map((n,i)=>`<button data-i="${i}" ${S.taken.includes(n)?'disabled':''}>${esc(n)}${S.taken.includes(n)?' (đã vào)':''}</button>`).join('')}</div></div>`;
   m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{want=S.team[b.dataset.i];R.send({t:'join',id,name:want});$('er').textContent='Đang vào phòng với tên '+want+'...'});if(want&&S.taken.includes(want)){want=null;$('er').textContent='Tên này vừa có người chọn. Bạn chọn lại nhé.'}return}
- if(p.phase==='lobby')return void(m.innerHTML=head+`<div class="card c"><h2>Chào ${esc(me.name)}!</h2><p>Bạn đã vào phòng. Giữ màn hình sáng, chờ trưởng nhóm bấm bắt đầu.</p></div>`);
+ if(p.phase==='lobby')return void(m.innerHTML=head+`<div class="card c">${FX.snowman}<h2>Chào ${esc(me.name)}!</h2><p>Bạn đã vào phòng. Giữ màn hình sáng, chờ trưởng nhóm bấm bắt đầu.</p></div>`);
  if(p.phase==='q'&&now()<p.startAt)return void(m.innerHTML=`<div class="card c"><h2>Câu ${p.q+1}/${p.n}</h2><p>Chuẩn bị</p><div class="big" id="cd"></div></div>`);
  if(p.phase==='q'){m.innerHTML=`<div class="card"><div class="top"><span>Câu ${p.q+1}/${p.n}</span><span id="se"></span></div><div class="bar"><i id="ba"></i></div><h2 style="margin:14px 0 0">${esc(p.text)}</h2><div id="os">${p.opts.map((o,i)=>`<button class="o" data-o="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p id="st" class="c" style="margin-top:12px;font-weight:600"></p></div>`;
   m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pick(+b.dataset.o));mark();return}
  const r=p.rows.find(x=>x.name===me.name);
- if(p.phase==='reveal'){const g=r?.gain||0;m.innerHTML=`<div class="card c"><h2>${g?`Đúng, nhanh thứ ${r.fast}!`:mine===null?'Bạn chưa kịp trả lời':'Chưa đúng rồi'}</h2><div class="big">+${g}</div><p>Đáp án: <b>${esc(p.right)}</b></p><p>${esc(p.note)}</p><p style="margin-top:14px;font-size:20px"><b>Hạng ${r?.rank??'-'}</b>, tổng ${r?.pts??0} điểm</p></div>`;return}
- if(p.phase==='final')m.innerHTML=head+`<div class="card c"><h2>${esc(me.name)}</h2><p>Hạng chung cuộc</p><div class="big">${r?.rank??'-'}</div><p>${r?.pts??0} điểm, đúng ${r?.ok??0}/${p.n} câu</p><p style="margin-top:14px">Quà doanh số của bạn</p><div class="money">${nf(r?.money??0)}đ</div><p style="margin-top:14px">Chúc bạn Giáng sinh vui vẻ!</p></div>`;
+ if(p.phase==='reveal'){const g=r?.gain||0;if(g)FX.party(g>12?130:70);m.innerHTML=`<div class="card c"><h2>${g?`Đúng, nhanh thứ ${r.fast}!`:mine===null?'Bạn chưa kịp trả lời':'Chưa đúng rồi'}</h2><div class="big">+${g}</div><p>Đáp án: <b>${esc(p.right)}</b></p><p>${esc(p.note)}</p><p style="margin-top:14px;font-size:20px"><b>Hạng ${r?.rank??'-'}</b>, tổng ${r?.pts??0} điểm</p></div>`;return}
+ if(p.phase==='final')FX.party(120,r?.rank<4?9:4),m.innerHTML=head+`<div class="card c"><h2>${esc(me.name)}</h2><p>Hạng chung cuộc</p><div class="big">${r?.rank??'-'}</div><p>${r?.pts??0} điểm, đúng ${r?.ok??0}/${p.n} câu</p><p style="margin-top:14px">Quà doanh số của bạn</p><div class="money">${nf(r?.money??0)}đ</div><p style="margin-top:14px">Chúc bạn Giáng sinh vui vẻ!</p></div>`;
 }
 function mark(msg){const p=S.pub;m.querySelectorAll('[data-o]').forEach(b=>{b.disabled=mine!==null;b.classList.toggle('me',p.opts[b.dataset.o]===mine);b.classList.toggle('dim',mine!==null&&p.opts[b.dataset.o]!==mine)});const s=$('st');if(s)s.textContent=msg??(mine!==null?'Đã chốt đáp án, chờ cả đội nhé.':'')}
 function pick(a){const p=S.pub,t=now()-p.startAt;if(mine!==null||t<0||t>p.dur)return;mine=p.opts[a];ms=t;st.set('noel-ans',{g:cur,a:mine,ms});mark();R.send({t:'ans',id,q:p.q,gid:p.gid,a:mine,ms})}

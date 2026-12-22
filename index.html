@@ -19,6 +19,7 @@ h1{font-size:34px;text-align:center}h2{font-size:23px;margin-bottom:12px}
 .names{display:grid;gap:8px}.names button{background:#fbf1f2;border:2px solid #ead3d6;text-align:left}.names button:disabled{opacity:.4}
 .c{text-align:center}.big{font-size:84px;line-height:1;font-weight:800;color:var(--red)}.money{font-size:34px;font-weight:800;color:var(--pine);line-height:1.1}
 #os{display:grid;gap:10px;margin-top:14px}.o{width:100%;min-height:58px;font-size:18px}.top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:7px 8px;border-bottom:1px solid #ecd9dc;font-size:16px}li em{font-style:normal;font-weight:700;color:var(--pine)}.toi{background:#fff0c2;border-radius:10px;font-weight:700}
 #net{background:var(--gold);color:var(--ink);text-align:center;font-weight:700;padding:8px}
 </style></head><body><div id="net" hidden>Mất kết nối với chủ phòng, đang thử lại.</div><main id="m"></main>
 <script src="mqtt.min.js"></script><script src="room.js"></script><script src="fx.js"></script>
@@ -42,6 +43,7 @@ setInterval(()=>{ // gửi lại tới khi chủ phòng xác nhận
 },900);
 const head='<h1>Thắp sáng cây thông PKD02</h1>';
 let cur='';
+const mv=r=>r.up>0?`<i class="len">▲${r.up}</i>`:r.up<0?`<i class="xuong">▼${-r.up}</i>`:'';
 function draw(){
  const p=S.pub,me=S.me;document.body.dataset.p=p.phase;
  const k=!me?'join'+S.taken.join():p.phase==='q'?`q${p.q}${now()<p.startAt?'w':''}`:p.phase+(p.q??'')+me.name;
@@ -54,7 +56,7 @@ function draw(){
  if(p.phase==='q'){m.innerHTML=`<div class="card"><div class="top"><span>Câu ${p.q+1}/${p.n}</span><span id="se"></span></div><div class="bar"><i id="ba"></i></div><h2 style="margin:14px 0 0">${esc(p.text)}</h2><div id="os">${p.opts.map((o,i)=>`<button class="o" data-o="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p id="st" class="c" style="margin-top:12px;font-weight:600"></p></div>`;
   m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pick(+b.dataset.o));mark();return}
  const r=p.rows.find(x=>x.name===me.name);
- if(p.phase==='reveal'){const g=r?.gain||0;if(g)FX.party(g>12?130:70);m.innerHTML=`<div class="card c"><h2>${g?`Đúng, nhanh thứ ${r.fast}!`:mine===null?'Bạn chưa kịp trả lời':'Chưa đúng rồi'}</h2><div class="big">+${g}</div><p>Đáp án: <b>${esc(p.right)}</b></p><p>${esc(p.note)}</p><p style="margin-top:14px;font-size:20px"><b>Hạng ${r?.rank??'-'}</b>, tổng ${r?.pts??0} điểm</p></div>`;return}
+ if(p.phase==='reveal'){const g=r?.gain||0;if(g)FX.party(g>12?130:70);m.innerHTML=`<div class="card c"><h2>${g?`Đúng, nhanh thứ ${r.fast}!`:mine===null?'Bạn chưa kịp trả lời':'Chưa đúng rồi'}</h2><div class="big">+${g}</div><p>Đáp án: <b>${esc(p.right)}</b></p><p>${esc(p.note)}</p><p style="margin-top:14px;font-size:20px"><b>Hạng ${r?.rank??'-'}</b>, tổng ${r?.pts??0} điểm ${r?mv(r):''}</p></div><div class="card"><h2>Bảng xếp hạng</h2><ol class="bxh">${p.rows.map(x=>`<li class="${x.name===me.name?'toi':''}" style="animation-delay:${x.rank*.04}s"><b>${x.rank}</b><span>${esc(x.name)} ${x.gain?`<em>+${x.gain}</em>`:''} ${mv(x)}</span><b>${x.pts}</b></li>`).join('')}</ol></div>`;scrollTo(0,0);return}
  if(p.phase==='final')FX.party(120,r?.rank<4?9:4),m.innerHTML=head+`<div class="card c"><h2>${esc(me.name)}</h2><p>Hạng chung cuộc</p><div class="big">${r?.rank??'-'}</div><p>${r?.pts??0} điểm, đúng ${r?.ok??0}/${p.n} câu</p><p style="margin-top:14px">Quà doanh số của bạn</p><div class="money">${nf(r?.money??0)}đ</div><p style="margin-top:14px">Chúc bạn Giáng sinh vui vẻ!</p></div>`;
 }
 function mark(msg){const p=S.pub;m.querySelectorAll('[data-o]').forEach(b=>{b.disabled=mine!==null;b.classList.toggle('me',p.opts[b.dataset.o]===mine);b.classList.toggle('dim',mine!==null&&p.opts[b.dataset.o]!==mine)});const s=$('st');if(s)s.textContent=msg??(mine!==null?'Đã chốt đáp án, chờ cả đội nhé.':'')}

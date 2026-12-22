@@ -68,8 +68,10 @@ function money(L){
  L.forEach(r=>{const x=u*r.pts/sum;r.n=Math.floor(x);r.f=x-r.n});let rest=u-L.reduce((a,r)=>a+r.n,0);
  for(const r of[...L].sort((a,b)=>b.f-a.f||a.rank-b.rank)){if(rest-->0)r.n++;r.money=r.n*1000}L.forEach(r=>{delete r.n;delete r.f});
 }
+const mv=r=>r.up>0?`<i class="len">▲${r.up}</i>`:r.up<0?`<i class="xuong">▼${-r.up}</i>`:'';
+const withMove=q=>{const L=score(q);if(q>0){const o=Object.fromEntries(score(q-1).map(r=>[r.name,r.rank]));L.forEach(r=>r.up=o[r.name]-r.rank)}return L};
 const ask=q=>{const[t,o]=C.cau[q],s=Date.now()+3500;return setPub({phase:'q',q,n:C.cau.length,text:t,opts:mix(o),startAt:s,endAt:s+C.giay*1000})};
-function reveal(){if(S.pub.phase!=='q')return;const p=S.pub,c=C.cau[p.q];setPub({phase:'reveal',q:p.q,n:p.n,text:p.text,opts:p.opts,right:c[1][0],note:c[2],rows:score(p.q)})}
+function reveal(){if(S.pub.phase!=='q')return;const p=S.pub,c=C.cau[p.q];setPub({phase:'reveal',q:p.q,n:p.n,text:p.text,opts:p.opts,right:c[1][0],note:c[2],rows:withMove(p.q)})}
 const final=()=>{const rows=score(C.cau.length-1);money(rows);return setPub({phase:'final',q:C.cau.length,n:C.cau.length,rows})};
 const next=()=>{const p=S.pub;if(p.phase==='lobby'&&names().length)ask(0);else if(p.phase==='reveal')p.q+1<C.cau.length?ask(p.q+1):final()};
 const btn=(id,f)=>{const b=$(id);if(b)b.onclick=f};
@@ -85,7 +87,7 @@ function draw(){
   m.innerHTML=`<div class="two"><div class="card"><div class="row"><b>Câu ${p.q+1}/${p.n}</b><b id="se"></b></div><div class="bar" style="margin:8px 0 18px"><i id="ba"></i></div>${w?'<h2>Chuẩn bị...</h2>':`<h2>${esc(p.text)}</h2><div class="opts">${p.opts.map((o,i)=>`<div class="o"><b>${'ABCD'[i]}</b>${esc(o)}</div>`).join('')}</div>`}<p id="ct" style="font-weight:700"></p></div>${tree(p.q)}</div>`;
  }else if(p.phase==='reveal'){
   if(p.rows.some(r=>r.gain))FX.party(110);
-  m.innerHTML=`<div class="card"><p><b>Câu ${p.q+1}/${p.n}.</b> ${esc(p.text)}</p><div class="opts">${p.opts.map((o,i)=>`<div class="o ${o===p.right?'ok':'dim'}"><b>${'ABCD'[i]}</b>${esc(o)}</div>`).join('')}</div><div class="row"><p>${esc(p.note)}</p><button class="go" id="nx">${p.q+1<p.n?'Câu tiếp theo':'Xem kết quả chung cuộc'}</button></div></div><div class="card"><ol>${p.rows.map(r=>`<li class="${r.rank<4?'t3':''}"><b>${r.rank}</b><span>${esc(r.name)} ${r.gain?`<em>+${r.gain}</em>`:''}</span><b>${r.pts} điểm</b></li>`).join('')}</ol></div>`;
+  m.innerHTML=`<div class="card"><p><b>Câu ${p.q+1}/${p.n}.</b> ${esc(p.text)}</p><div class="opts">${p.opts.map((o,i)=>`<div class="o ${o===p.right?'ok':'dim'}"><b>${'ABCD'[i]}</b>${esc(o)}</div>`).join('')}</div><div class="row"><p>${esc(p.note)}</p><button class="go" id="nx">${p.q+1<p.n?'Câu tiếp theo':'Xem kết quả chung cuộc'}</button></div></div><div class="card"><h2 style="font-size:26px;margin-bottom:8px">Bảng xếp hạng sau câu ${p.q+1}</h2><ol class="bxh">${p.rows.map(r=>`<li class="${r.rank<4?'t3':''}" style="animation-delay:${r.rank*.05}s"><b>${r.rank}</b><span>${esc(r.name)} ${r.gain?`<em>+${r.gain}</em>`:''} ${mv(r)}</span><b>${r.pts} điểm</b></li>`).join('')}</ol></div>`;
  }else{
   FX.party(160,p.rows.length*.3+7);
   m.innerHTML=`<div class="two"><div class="card"><h2>Kết quả chung cuộc</h2><ol class="fin" style="margin:10px 0 16px">${p.rows.map(r=>`<li class="${r.rank<4?'t3':''}" style="animation-delay:${(p.rows.length-r.rank)*.3}s"><b>${r.rank}</b><span>${esc(r.name)}</span><span>${r.pts} điểm</span><b>${nf(r.money)}đ</b></li>`).join('')}</ol><div class="row" style="justify-content:start"><button class="go" id="cp">Chép gửi nhóm</button><button class="alt" id="dl">Tải bảng Excel (CSV)</button><button class="alt" id="rs">Chơi lại từ đầu</button></div></div>${tree(10)}</div>`;

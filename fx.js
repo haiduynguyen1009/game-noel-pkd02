@@ -10,7 +10,7 @@ main{position:relative;z-index:1}
 @keyframes den{50%{opacity:.3;box-shadow:none}}
 #xe{position:fixed;left:0;top:44px;width:clamp(210px,27vw,400px);pointer-events:none;z-index:3;animation:bay 17s linear infinite}
 #xe svg{display:block;width:100%;animation:nhun 1.3s ease-in-out infinite alternate}
-body[data-p=q] #xe{display:none}
+body[data-p=q] #xe,body[data-p=reveal] #xe{display:none}
 @keyframes bay{from{transform:translate(-110%,40px)}35%{transform:translate(25vw,0)}65%,to{transform:translate(105vw,20px)}}
 @keyframes nhun{from{transform:translateY(-7px) rotate(-3deg)}to{transform:translateY(7px) rotate(2deg)}}
 .chan{transform-box:fill-box;transform-origin:50% 0;animation:chay .35s ease-in-out infinite alternate}.chan.b2{animation-direction:alternate-reverse}
@@ -24,6 +24,8 @@ body[data-p=q] #xe{display:none}
 .chips button:last-child{animation:hien .5s cubic-bezier(.2,2.4,.5,1)}
 .big{animation:bum .7s cubic-bezier(.2,1.9,.4,1)}@keyframes bum{from{transform:scale(.2) rotate(-12deg)}}
 .money{animation:bum .9s .25s cubic-bezier(.2,1.9,.4,1) backwards}
+.len,.xuong{font-style:normal;font-weight:700;font-size:.85em;color:#0f6b45;white-space:nowrap}.xuong{color:#b00020}
+.bxh li{animation:vao .35s ease-out backwards}
 .fin li{animation:vao .5s cubic-bezier(.2,1.4,.5,1) backwards}@keyframes vao{from{opacity:0;transform:translateX(-60px)}}
 .bar i.low{animation:den .5s steps(1) infinite}
 #tuyet{display:block;width:190px;margin:0 auto;transform-origin:50% 100%;animation:nhay .55s ease-in-out infinite alternate}@keyframes nhay{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-12px)}}
